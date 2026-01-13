@@ -92,6 +92,6 @@ Navigate to `http://127.0.0.1:8000/` in your browser.
 
 ## 📬 Contact
 
-**Jaydev** - [Your GitHub Profile](https://github.com/Jaydev361)
+**Jaydev** - [Jaydev361](https://github.com/Jaydev361)
 
 ---
