@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row">
+    <div class="col-md-10 mx-auto">
+        <h3 class="mb-4 text-primary fw-bold">
+            {% if user.is_staff %}MANAGEMENT DASHBOARD{% else %}MY DAILY TASKS{% endif %}
+        </h3>
+
+        <form action="{% url 'addTask' %}" method="POST" class="card p-3 mb-5 shadow border-0 bg-light">
+            {% csrf_token %}
+            <div class="row g-2">
+                <div class="col-md-{% if user.is_staff %}7{% else %}10{% endif %}">
+                    <input type="text" name="task" class="form-control form-control-lg" placeholder="Enter task description..." required>
+                </div>
+                {% if user.is_staff %}
+                <div class="col-md-3">
+                    <select name="assignee" class="form-select form-select-lg">
+                        <option value="{{ user.id }}">Assign to Me</option>
+                        {% for u in users %}
+                            {% if u != user %}<option value="{{ u.id }}">{{ u.username }}</option>{% endif %}
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary btn-lg w-100"><i class="fa fa-plus"></i></button>
+                </div>
+            </div>
+        </form>
+
+        <div class="list-group shadow-sm mb-5">
+            <div class="list-group-item bg-primary text-white fw-bold">PENDING</div>
+            {% for task in tasks %}
+            <div class="list-group-item d-flex justify-content-between align-items-center p-3">
+                <div>
+                    <span class="fs-5">{{ task.task }}</span>
+                    {% if user.is_staff %}
+                        <br><small class="badge bg-secondary">Owner: {{ task.user.username }}</small>
+                    {% elif task.created_by_admin %}
+                        <br><small class="badge bg-warning text-dark">Admin Assigned</small>
+                    {% endif %}
+                </div>
+                <div class="btn-group">
+                    <a href="{% url 'mark_as_done' task.pk %}" class="btn btn-outline-success border-0" title="Done"><i class="fa fa-check"></i></a>
+                    
+                    {% if user.is_staff or not task.created_by_admin %}
+                        <a href="{% url 'edit_task' task.pk %}" class="btn btn-outline-info border-0" title="Edit"><i class="fa fa-pencil"></i></a>
+                        <a href="{% url 'delete_task' task.pk %}" class="btn btn-outline-danger border-0" title="Delete"><i class="fa fa-trash"></i></a>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <div class="list-group-item text-center py-4 text-muted small italic">No pending tasks.</div>
+            {% endfor %}
+        </div>
+
+        <div class="list-group shadow-sm opacity-75">
+            <div class="list-group-item bg-dark text-white fw-bold">COMPLETED</div>
+            {% for task in completed_tasks %}
+            <div class="list-group-item d-flex justify-content-between align-items-center list-group-item-light">
+                <del class="text-muted">{{ task.task }}</del>
+                <a href="{% url 'mark_as_undone' task.pk %}" class="btn btn-sm btn-link text-decoration-none" title="Restore">UNDO</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

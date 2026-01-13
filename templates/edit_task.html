@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}">Tasks</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Edit Task</li>
+            </ol>
+        </nav>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h4 class="card-title text-primary mb-4"><i class="fa fa-pencil me-2"></i>Edit Task</h4>
+                <form action="{% url 'edit_task' get_task.pk %}" method="POST">
+                    {% csrf_token %}
+                    <div class="form-group mb-4">
+                        <label for="taskInput" class="form-label text-muted">Task Description</label>
+                        <input type="text" id="taskInput" name="task" class="form-control form-control-lg" 
+                               value="{{ get_task.task }}" required autofocus>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary flex-grow-1">
+                            <i class="fa fa-save me-2"></i>Save Changes
+                        </button>
+                        <a href="{% url 'home' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
